@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Permission } from '../entities/permission.entity';
 import { Role } from '../entities/role.entity';
 import { User } from '../entities/user.entity';
+import { UserPermission } from '../entities/user-permission.entity';
 import { UserRole } from '../entities/user-role.entity';
 import { UserPublicController } from './user.public.controller';
 import { verifyPassword } from './password';
@@ -43,6 +44,7 @@ describe('UserPublicController', () => {
     jest.spyOn(User, 'findOneBy').mockResolvedValue(user);
     jest.spyOn(User, 'save').mockResolvedValue(user);
     jest.spyOn(Permission, 'find').mockResolvedValue([]);
+    jest.spyOn(UserPermission, 'find').mockResolvedValue([]);
     const controller = new UserPublicController(
       { signAsync: jest.fn().mockResolvedValue('access-token') } as JwtService,
       { del: jest.fn() } as Cache,
@@ -90,6 +92,30 @@ describe('UserPublicController', () => {
     );
 
     await controller.removeRole(7, 9);
+
+    expect(cache.del).toHaveBeenCalledWith('permissions:7');
+  });
+
+  it('invalidates cached permissions after setting a user permission override', async () => {
+    jest.spyOn(User, 'existsBy').mockResolvedValue(true);
+    jest.spyOn(Permission, 'existsBy').mockResolvedValue(true);
+    jest.spyOn(UserPermission, 'findOneBy').mockResolvedValue(null);
+    jest
+      .spyOn(UserPermission, 'create')
+      .mockImplementation(() => new UserPermission());
+    jest
+      .spyOn(UserPermission, 'save')
+      .mockResolvedValue(new UserPermission());
+    const cache = { del: jest.fn().mockResolvedValue(undefined) } as Cache;
+    const controller = new UserPublicController(
+      { signAsync: jest.fn() } as JwtService,
+      cache,
+    );
+
+    await controller.assignPermission(7, {
+      permissionId: 9,
+      isAllowed: false,
+    });
 
     expect(cache.del).toHaveBeenCalledWith('permissions:7');
   });

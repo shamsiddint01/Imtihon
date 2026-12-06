@@ -1,5 +1,10 @@
 import { Request } from 'express';
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { RequiresKey } from '../decorators/requires.decorator';
 import { JwtService } from '@nestjs/jwt';
@@ -20,25 +25,29 @@ export class AuthenticationGuard implements CanActivate {
     const http = context.switchToHttp();
     const request: Request = http.getRequest();
 
-    if (!request.headers.authorization) {
-      if (requiredPermissions.length === 0) {
-        return true;
-      } else {
-        return false;
-      }
+    const authorization = request.headers.authorization;
+    if (!authorization) {
+      if (requiredPermissions.length === 0) return true;
+      throw new UnauthorizedException();
     }
 
-    const [bearer, token] = request.headers.authorization.split(' ');
-    if (!bearer || bearer != 'Bearer' || !token) {
-      return false;
+    const [bearer, token, ...extra] = authorization.split(' ');
+    if (bearer !== 'Bearer' || !token || extra.length > 0) {
+      throw new UnauthorizedException();
     }
 
+    let payload: { id: number };
     try {
-      // @ts-ignore
-      request.user = this.jwt.verify(token);
-      return true;
+      payload = this.jwt.verify<{ id: number }>(token);
     } catch {
-      return false;
+      throw new UnauthorizedException();
     }
+
+    if (!Number.isInteger(payload.id) || payload.id < 1) {
+      throw new UnauthorizedException();
+    }
+
+    (request as Request & { user: { id: number } }).user = payload;
+    return true;
   }
 }

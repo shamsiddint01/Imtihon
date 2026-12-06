@@ -8,7 +8,6 @@ export const jwtConfig = (config: ConfigService): JwtModuleOptions => {
   }
 
   return {
-    global: true,
     secret,
     signOptions: {
       expiresIn: '3h',

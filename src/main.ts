@@ -21,4 +21,7 @@ async function bootstrap() {
   await app.listen(8888, '0.0.0.0');
 }
 
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error(error);
+  process.exitCode = 1;
+});

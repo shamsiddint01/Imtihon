@@ -1,21 +1,21 @@
-import { IsOptional, IsString, MaxLength } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { IsOptional, IsString, MaxLength } from "class-validator";
+import { ApiPropertyOptional } from "@nestjs/swagger";
 
 export class PermissionUpdateDto {
   @IsString()
-  @MaxLength(64)
+  @MaxLength(32)
   @IsOptional()
-  @ApiProperty()
+  @ApiPropertyOptional({ example: "word" })
   resource?: string;
 
   @IsString()
-  @MaxLength(64)
+  @MaxLength(32)
   @IsOptional()
-  @ApiProperty()
+  @ApiPropertyOptional({ example: "update" })
   action?: string;
 
   @IsString()
   @IsOptional()
-  @ApiProperty()
-  description?: string;
+  @ApiPropertyOptional({ nullable: true, example: "Update dictionary words." })
+  description?: string | null;
 }

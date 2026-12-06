@@ -1,15 +1,15 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 
 export class PermissionListDto {
-  @ApiProperty()
+  @ApiProperty({ example: 1 })
   id: number;
 
-  @ApiProperty()
+  @ApiProperty({ example: "word" })
   resource: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: "create" })
   action: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional({ nullable: true, example: "Create dictionary words." })
   description?: string;
 }

@@ -8,6 +8,7 @@ const typeormConfig = (config: ConfigService): TypeOrmModuleOptions => ({
     config.get<string>('NODE_ENV') !== 'production' &&
     config.get<string>('TYPEORM_SYNCHRONIZE') === 'true',
   entities: ['./dist/**/*.entity.js'],
+  migrations: ['./dist/database/migrations/*.js'],
 });
 
 export default typeormConfig;

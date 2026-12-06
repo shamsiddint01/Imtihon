@@ -9,6 +9,9 @@ import { JwtModule } from '@nestjs/jwt';
 import { jwtConfig } from './core/configs/jwt.config';
 import { AuthenticationGuard } from './core/guards/authentication.guard';
 import { CacheModule } from '@nestjs/cache-manager';
+import { LanguageModule } from './features/language/language.module';
+import { DictionaryModule } from './features/dictionary/dictionary.module';
+import { LearningModule } from './features/learning/learning.module';
 
 @Module({
   imports: [
@@ -19,6 +22,7 @@ import { CacheModule } from '@nestjs/cache-manager';
       useFactory: typeormConfig,
     }),
     JwtModule.registerAsync({
+      global: true,
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: jwtConfig,
@@ -28,6 +32,9 @@ import { CacheModule } from '@nestjs/cache-manager';
       ttl: 1000 * 60 * 30, // 30 minutes
     }),
     AuthModule,
+    LanguageModule,
+    DictionaryModule,
+    LearningModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthenticationGuard },

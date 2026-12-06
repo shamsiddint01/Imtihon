@@ -15,6 +15,8 @@ const requiredPermissions = [
   ['user', 'delete'],
   ['user', 'assign-role'],
   ['user', 'remove-role'],
+  ['user', 'assign-permission'],
+  ['user', 'remove-permission'],
   ['role', 'create'],
   ['role', 'get-all'],
   ['role', 'get-by-id'],
@@ -27,6 +29,40 @@ const requiredPermissions = [
   ['permission', 'get-by-id'],
   ['permission', 'update'],
   ['permission', 'delete'],
+  ...[
+    'language',
+    'part-of-speech',
+    'relation-rule',
+    'pronunciation-category',
+    'property-category',
+    'property',
+    'domain',
+    'dictionary',
+    'word',
+    'pronunciation',
+    'meaning',
+    'example',
+    'translation',
+    'collocation',
+    'learning-progress',
+    'word-list-category',
+    'word-list',
+    'word-list-item',
+  ].flatMap((resource) =>
+    ['create', 'get-all', 'get-by-id', 'update', 'delete'].map(
+      (action) => [resource, action] as const,
+    ),
+  ),
+  ...[
+    'pos-property-category',
+    'meaning-domain',
+    'meaning-property',
+    'meaning-relation',
+  ].flatMap((resource) =>
+    ['create', 'get-all', 'delete'].map(
+      (action) => [resource, action] as const,
+    ),
+  ),
 ] as const;
 
 async function seedRbac() {
